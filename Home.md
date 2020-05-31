@@ -5,24 +5,29 @@ ShmeaDB is a Function as a Service library.
 * We have both a request/response and an event driven actor model.
 * We serialize C++ primitives and classes and send them over the wire.
 
-## Serialize Types
+## Serialization
 
 We serialize C++ primitives and we provide an interface to serialize classes too.
 
-
-## Serialization
+## GNet Networking API
 
 This is a basic example of creating a GServer Instance with a Service:
 ```
+// Create GServer Instance
 GNet::GServer serverInstance;
 
 // Add services
 ML_Train* ml_train_srvc = new ML_Train(&serverInstance);
+serverInstance.addService(ml_train_srvc->getName(), ml_train_srvc);
+
+// Launch the server server
+serverInstance.run(localOnly);
+
+//BLOCKING CALL HERE
+
+// Cleanup GNet
+serverInstance.stop();
 ```
-
-## GNet Networking API
-
-This is an example of a b
 
 ## Services
 
