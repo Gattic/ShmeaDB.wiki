@@ -12,11 +12,17 @@ We serialize C++ primitives and we provide an interface to serialize classes too
 
 ## Serialization
 
-//
+This is a basic example of creating a GServer Instance with a Service:
+```
+GNet::GServer serverInstance;
+
+// Add services
+ML_Train* ml_train_srvc = new ML_Train(&serverInstance);
+```
 
 ## GNet Networking API
 
-//
+This is an example of a b
 
 ## Services
 
