@@ -114,3 +114,8 @@ TODO: Queues, vector of GLists, & how it works all the way down into read.
 
 We use a total of three keys.
 We use implicit keys.
+
+## Notes
+
+* You should use `pthread_exit(EXIT_SUCCESS);` to exit main()
+* Try making a service recursively call itself and see how easy it is!
