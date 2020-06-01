@@ -60,11 +60,55 @@ You can make this any constructor you wish as long as you return a proper `Nameo
 
 The `getName()` function must return a string representing the unique name of this service for the API.
 
+### Internal Services
+There are four services GNet provides.
+You should not use these services as they are internal to GNet.
+
+```
+Class: Bad_Request
+Packet: BAD_REQUEST\|
+```
+If you ever try call a service that does not exist you execute `Bad_Request` instead.
+
+```
+Class: Handshake_Client
+Packet: HANDSHAKE_CLIENT|name\|
+```
+This is a connection request from a new client.
+This is the initialization step for a `Connection`.
+
+```
+Class: Handshake_Server
+Packet: HANDSHAKE_SERVER|name|encKey\|
+```
+This setups up security keys with the incoming connection.
+
+```
+Class: Logout_Server
+Packet: LOGOUT_SERVER\|
+```
+This is the connection closing for the server side.
+
+```
+Class: Logout_Client
+Packet: LOGOUT_CLIENT\|
+```
+This is the connection closing for the client side.
+
 ## Sockets
 
 At the highest level on the read side, the Sockets will give you a vector of GLists.
 At the highest level on the write side, you can send a GList.
 The support to choose between GTables and GLists is coming soon.
+
+### Writing
+
+You write GLists to a service.
+GTables are coming soon.
+
+### Reading
+
+TODO: Queues, vector of GLists, & how it works all the way down into read.
 
 ## Encryption
 
