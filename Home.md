@@ -29,6 +29,20 @@ serverInstance.run(localOnly);
 serverInstance.stop();
 ```
 
+### Call a New Service
+
+```
+// Run a new service
+shmea::GList wData;
+wData.addString("ML_Train");
+wData.addString(netName);//arg0
+wData.addString(testFName);//arg1
+wData.addInt(importType);//arg2
+serverInstance->NewService(wData, cConnection);
+```
+
+The argument requirements for a Service Call should be handled in its `execute` function.
+
 ## Services
 
 To create a new Service, you must implement a few different functions.
