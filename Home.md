@@ -1,5 +1,5 @@
 # ShmeaDB
-Welcome to the ShmeaDB wiki!
+Welcome to the ShmeaDB/GNet wiki!
 
 ShmeaDB is a Function as a Service library.
 * We have both a request/response and an event driven actor model.
