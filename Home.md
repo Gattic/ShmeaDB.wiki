@@ -118,16 +118,29 @@ The support to choose between GTables and GLists is coming soon.
 ### Writing
 
 You write GLists to a service.
-GTables are coming soon.
+GTables/GSerializable are coming soon.
 
 ### Reading
 
-TODO: Queues, vector of GLists, & how it works all the way down into read.
+Data is returned to you in a vector of GLists, where each GList is a service to be executed.
+The GList object here will be replaced with a GSerializable which may contain either a GTable or GList.
+The GLists are executed in order of arrival.
+Each GList is formed by the reader helper functions.
+TODO: ABOUT READER HELPER FUNCTIONS HERE!!
 
 ## Encryption
 
 We use a total of three keys.
-We use implicit keys.
+The first two keys are random numbers derived from the system timestamp.
+The third key is an implicit key setup during the initial handshake between client and server.
+
+## Decryption
+
+We use a total of three keys.
+The first key is an implicit key setup during the initial handshake between client and server.
+During the initial connection, this first key is 420.
+The other two keys are numbers derived from the system timestamp.
+These two random keys are then used encode the overall security key into a higher dimensionality.
 
 ## Notes
 
