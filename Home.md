@@ -142,6 +142,40 @@ During the initial connection, this first key is 420.
 The other two keys are numbers derived from the system timestamp.
 These two random keys are then used encode the overall security key into a higher dimensionality.
 
+## GNet Example
+
+```
+int main(int argc, char* argv[])
+{
+	GNet::GServer* serverInstance = new GNet::GServer();
+
+	// Defined elsewhere
+	MyCustomEvent* newService = new MyCustomEvent(serverInstance);
+
+	// Add services to be executed when called from any thread
+	serverInstance->addService(newService->getName(), newService);
+
+	// command line args
+	bool localOnly = false;
+	if (argc > 1)
+	{
+		localOnly = (strcmp(argv[1], "local") == 0);
+	}
+
+	// Launch the server server
+	serverInstance->run(localOnly);
+
+	// Launch a gui or blocking process
+	...
+
+	// Cleanup GNet
+	serverInstance->stop();
+
+	// Instead of a return or exit necassary
+	pthread_exit(EXIT_SUCCESS);
+}
+```
+
 ## Notes
 
 * You should use `pthread_exit(EXIT_SUCCESS);` to exit main()
