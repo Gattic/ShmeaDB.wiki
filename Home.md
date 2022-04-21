@@ -14,14 +14,14 @@ We serialize C++ primitives and we provide an interface to serialize classes too
 This is a basic example of creating a GServer Instance with a Service:
 ```
 // Create GServer Instance
-GNet::GServer serverInstance;
+GNet::GServer* serverInstance = new GNet::GServer();
 
 // Add services
-ML_Train* ml_train_srvc = new ML_Train(&serverInstance);
-serverInstance.addService(ml_train_srvc->getName(), ml_train_srvc);
+ML_Train* ml_train_srvc = new ML_Train(serverInstance);
+serverInstance->addService(ml_train_srvc);
 
 // Launch the server server
-serverInstance.run(localOnly);
+serverInstance->run(isLocalServer);
 
 //BLOCKING CALL HERE
 
@@ -33,12 +33,13 @@ serverInstance.stop();
 
 ```
 // Run a new service
-shmea::GList wData;
-wData.addString("ML_Train");
-wData.addString(netName);//arg0
-wData.addString(testFName);//arg1
-wData.addInt(importType);//arg2
-serverInstance->NewService(wData, cConnection);
+shmea::GList wData;                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+wData.addString(netName);
+wData.addString(testFName);
+wData.addInt(importType);
+shmea::ServiceData* cSrvc = new shmea::ServiceData(cConnection, "ML_Train");
+cSrvc->set(wData);
+serverInstance->send(cSrvc);
 ```
 
 The argument requirements for a Service Call should be handled in its `execute` function.
@@ -48,10 +49,29 @@ The argument requirements for a Service Call should be handled in its `execute` 
 To create a new Service, you must implement a few different functions.
 These functions are:
 ```
-shmea::GList execute(class GNet::Connection* cConnection, const shmea::GList& data)
+shmea::ServiceData* execute(const shmea::ServiceData* data)
 {
-    shmea::GList retList;
-    return retList;
+    class GNet::Connection* destination = data->getConnection();
+
+    if (data->getType() != shmea::ServiceData::TYPE_LIST)
+        return NULL;
+
+    shmea::GList cList = data->getList();
+    if (cList.size() < 1)
+        return NULL;
+
+    shmea::GString netName = cList.getString(0);
+    shmea::GString testFName = cList.getString(1);
+    int importType = cList.getInt(2);
+    int64_t maxTimeStamp = cList.getLong(3);
+    int64_t maxEpoch = cList.getLong(4);
+    float maxAccuracy = cList.getFloat(5);
+
+    // Do something with the data
+    ...
+
+    // Possibility to return another service in response
+    return NULL;
 }
 
 GNet::Service* MakeService(GNet::GServer* newInstance) const
@@ -66,8 +86,8 @@ std::string getName() const
 ```
 
 The `execute` function is the the function that runs every time we hit our actor.
-When you launch a service you have to specify a `shmea::GList& data` which acts as the argument list.
-You must also return a `shmea::GList retList` which is the response object that sends at the end of execution of this function. You may leave this empty to do nothing.
+When you launch a service you have to specify a `const shmea::ServiceData* data` which acts as the request information.
+You can also return a `shmea::ServiceData*` which is the response object that sends at the end of execution of this function. You may leave this empty to do nothing.
 
 The `MakeService` function contains the constructor that gets called every time you launch a new service.
 You can make this any constructor you wish as long as you return a proper `NameofNewService*`.
@@ -75,7 +95,7 @@ You can make this any constructor you wish as long as you return a proper `Nameo
 The `getName()` function must return a string representing the unique name of this service for the API.
 
 ### Internal Services
-There are four services GNet provides.
+There are five services GNet provides.
 You should not use these services as they are internal to GNet.
 
 ```
@@ -111,21 +131,19 @@ This is the connection closing for the client side.
 
 ## Sockets
 
-At the highest level on the read side, the Sockets will give you a vector of GLists.
-At the highest level on the write side, you can send a GList.
-The support to choose between GTables and GLists is coming soon.
+At the highest level on the read side, the Sockets will give you a vector of ServiceData.
+At the highest level on the write side, you can send a ServiceData.
+ServiceData's are in a string of characters of the format `HANDSHAKE_SERVER|name|encKey\|` and each byte is encrypted or decrypted accordingly.
 
 ### Writing
 
-You write GLists to a service.
-GTables/GSerializable are coming soon.
+You write ServiceData to a service.
 
 ### Reading
 
-Data is returned to you in a vector of GLists, where each GList is a service to be executed.
-The GList object here will be replaced with a GSerializable which may contain either a GTable or GList.
-The GLists are executed in order of arrival.
-Each GList is formed by the reader helper functions.
+Data is returned to you in a vector of ServiceDatas, where each ServiceData is a service to be executed.
+The ServiceDatas are executed in order of arrival.
+Each ServiceData is formed by the reader helper functions.
 TODO: ABOUT READER HELPER FUNCTIONS HERE!!
 
 ## Encryption
