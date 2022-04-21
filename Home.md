@@ -5,9 +5,137 @@ ShmeaDB is a Function as a Service library.
 * We have both a request/response and an event driven actor model.
 * We serialize C++ primitives and classes and send them over the wire.
 
+## GType
+
+This is our auto-typing class.
+
+```
+shmea::GType gInt = 123;
+shmea::GType gInt2 = 123;
+shmea::GType gInt3 = 93453;
+shmea::GType gInt4 = 1;
+
+shmea::GType gFloat = 14.3f;
+shmea::GType gFloat2 = 831.3f;
+shmea::GType gFloat3 = 1.0f;
+shmea::GType gFloat4 = 14.3f;
+
+shmea::GType gDouble = 14.3;
+shmea::GType gDouble2 = 654.856;
+shmea::GType gDouble3 = 1.43557;
+shmea::GType gDouble4 = 1.43557;
+
+shmea::GType gChar = 'a';
+shmea::GType gChar2 = '&';
+```
+
+## GString
+
+This is an extension of the GType class with extra helper functions specifically for strings.
+GStrings can be cast as GTypes when pointers.
+
+```
+shmea::GString h = "hello";
+shmea::GString w = "world";
+shmea::GString hw = h + " " + w;
+
+shmea::GString serverIP = "127.0.0.1";
+printf("Date: %s\n", shmea::GString::dateTOstring(time(NULL)).c_str());
+```
+
+## GList
+
+A Vector of GTypes.
+
+```
+shmea::GList list0;
+list0.addString("derp");
+list0.addString("herp");
+list0.addString("chirp");
+list0.addString("slurp");
+list0.addString("burp");
+```
+
+## GTable
+A Vector of GLists.
+
+```
+shmea::GTable table0;
+table0.addRow(list0);
+table0.addRow(list1);
+```
+
+## GObject
+
+A colection of GTables.
+
+```
+shmea::GObject Trade::serialize() const
+{
+	shmea::GObject cObj;
+	shmea::GTable cTable;
+
+	shmea::GList cRow;
+	cRow.addLong(timestamp);
+	cRow.addInt(actionType);
+	cRow.addInt(orderType);
+	cRow.addInt(status);
+	cRow.addDouble(quantity);
+	cRow.addDouble(cost);
+	cTable.addRow(cRow);
+	cObj.setMembers(cTable);
+
+	return cObj;
+}
+
+void Trade::deserialize(const shmea::GObject& cObj)
+{
+	const shmea::GTable& cTable = cObj.getMembers();
+
+	if((cTable.numberOfRows() == 0) && (cTable.numberOfCols() == 0))
+		return;
+
+	shmea::GList cRow = cTable[0];
+	timestamp = cRow.getLong(0);
+	actionType = cRow.getInt(1);
+	orderType = cRow.getInt(2);
+	status = cRow.getInt(3);
+	quantity = cRow.getDouble(4);
+	cost = cRow.getDouble(5);
+}
+```
+
 ## Serialization
 
 We serialize C++ primitives and we provide an interface to serialize classes too.
+
+```
+// Serialize a list
+shmea::GString serializedList0 = shmea::Serializable::Serialize(list0);
+shmea::GList deserializedList0;
+shmea::Serializable::Deserialize(deserializedList0, serializedList0);
+
+// Serialize a table
+shmea::GString serializedStr = shmea::Serializable::Serialize(table0);
+shmea::GTable deserializedTable;
+shmea::Serializable::Deserialize(deserializedTable, serializedStr);
+
+// Serialize a GObject
+serializedStr = shmea::Serializable::Serialize(cObj);
+shmea::GObject deserializedObj;
+shmea::Serializable::Deserialize(deserializedObj, serializedStr);
+
+// Construct a ServiceData
+GNet::Connection* cConnection = NULL;
+shmea::ServiceData* cData = new shmea::ServiceData(cConnection, shmea::GString("ServiceNameHere"));
+cData->set(cObj);
+cData->setArgList(argList);
+
+// Serialize a ServiceData
+serializedStr = shmea::Serializable::Serialize(cData);
+shmea::ServiceData* deserializedCD = new shmea::ServiceData(cConnection, shmea::GString("ServiceNameHere"));
+shmea::Serializable::Deserialize(deserializedCD, serializedStr);
+```
 
 ## GNet Networking API
 
