@@ -7,7 +7,8 @@ ShmeaDB is a Function as a Service library.
 
 ## GType
 
-This is our auto-typing class.
+This is our auto-typing class. GTypes are useful for wrapping all types of data.
+This is the base type of our serialization format.
 
 ```
 shmea::GType gInt = 123;
@@ -57,7 +58,8 @@ list0.addString("burp");
 ```
 
 ## GTable
-A Vector of GLists.
+This is a matrix of GTypes.
+This could also be thought of as a vector of GLists.
 
 ```
 shmea::GTable table0;
@@ -67,8 +69,7 @@ table0.addRow(list1);
 
 ## GObject
 
-A colection of GTables.
-
+A collection of GTables for advanced Serialization.
 ```
 shmea::GObject Trade::serialize() const
 {
@@ -107,7 +108,9 @@ void Trade::deserialize(const shmea::GObject& cObj)
 
 ## Serialization
 
+We serialize in order to transport data across the wire as well as save/load data across Gattic instances.
 We serialize C++ primitives and we provide an interface to serialize classes too.
+The goal is to standardize our data as much as possible.
 
 ```
 // Serialize a list
@@ -137,7 +140,10 @@ shmea::ServiceData* deserializedCD = new shmea::ServiceData(cConnection, shmea::
 shmea::Serializable::Deserialize(deserializedCD, serializedStr);
 ```
 
-## GNet Networking API
+## Gattic Networking API
+
+`GNet` is a service framework that utilizes the actor model. What that means is that we have concurrent boxes with independent states that can communicate with each other.
+`GNet` that allows you to run custom services on the same or separate instances of the platform.
 
 This is a basic example of creating a GServer Instance with a Service:
 ```
@@ -175,6 +181,7 @@ The argument requirements for a Service Call should be handled in its `execute` 
 ## Services
 
 To create a new Service, you must implement a few different functions.
+The service's `execute` function is the method that gets run on when you request a service.
 These functions are:
 ```
 shmea::ServiceData* execute(const shmea::ServiceData* data)
@@ -276,13 +283,13 @@ TODO: ABOUT READER HELPER FUNCTIONS HERE!!
 
 ## Encryption
 
-We use a total of three keys.
+We use a total of three keys. We use these keys for a custom checksum.
 The first two keys are random numbers derived from the system timestamp.
 The third key is an implicit key setup during the initial handshake between client and server.
 
 ## Decryption
 
-We use a total of three keys.
+We use a total of three keys. We use these keys for a custom checksum.
 The first key is an implicit key setup during the initial handshake between client and server.
 During the initial connection, this first key is 420.
 The other two keys are numbers derived from the system timestamp.
