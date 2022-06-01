@@ -106,6 +106,22 @@ void Trade::deserialize(const shmea::GObject& cObj)
 }
 ```
 
+## GPointer
+
+This is our reference counted smart pointer;
+```
+GPointer<GList> p0(new GList());
+p0->addString("derp");
+p0->addString("herp");
+p0->addString("chirp");
+p0->addString("slurp");
+p0->addString("burp");
+
+printf("Result: %s\n", (p0->size() == 5)? "True":"False";
+```
+Output
+`Result: True`
+
 ## Serialization
 
 We serialize in order to transport data across the wire as well as save/load data across Gattic instances.
