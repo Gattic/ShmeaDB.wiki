@@ -2,8 +2,11 @@
 Welcome to the ShmeaDB/GNet wiki!
 
 ShmeaDB is a Function as a Service library.
+* We supply many data structures such as GList and GTable.
 * We have both a request/response and an event driven actor model.
 * We serialize C++ primitives and classes and send them over the wire.
+
+[Whats Working](http://gattic.net/whats-working.html)
 
 ## GType
 
